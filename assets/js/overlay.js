@@ -4,6 +4,7 @@
   const state = {
     salesCount: Math.max(0, Number(config.salesCount) || 0),
     salesTarget: Math.max(1, Number(config.salesTarget) || 10),
+    nextMilestone: Math.max(1, Number(config.salesTarget) || 10),
     unlockedUntil: 0,
     duration: Math.max(30, Number(config.gameDurationSeconds) || 300)
   };
@@ -22,8 +23,9 @@
 
   function render() {
     const count = Math.max(0, state.salesCount);
-    const progress = Math.min(100, (count / state.salesTarget) * 100);
-    $("sales-count").textContent = count;
+    const cycleProgress = count % state.salesTarget;
+    const progress = Math.min(100, (cycleProgress / state.salesTarget) * 100);
+    $("sales-count").textContent = cycleProgress;
     $("progress-fill").style.width = progress + "%";
 
     const unlocked = Date.now() < state.unlockedUntil;
@@ -37,7 +39,7 @@
       $("game-timer").textContent = formatTime(Math.ceil((state.unlockedUntil - Date.now()) / 1000));
     } else {
       $("goal-title").textContent = "Vamos liberar o joguinho!";
-      $("goal-message").textContent = "Faltam " + Math.max(0, state.salesTarget - count) + " vendas para desbloquear.";
+      $("goal-message").textContent = "Faltam " + Math.max(0, state.nextMilestone - count) + " vendas para desbloquear.";
       $("game-status").textContent = "PRÓXIMA ATRAÇÃO";
       $("game-title").textContent = "Joguinho da galera";
       $("game-subtitle").textContent = "Bateu a meta? A brincadeira começa!";
@@ -49,8 +51,9 @@
     if (!data || typeof data !== "object") return;
     if (Number.isFinite(Number(data.salesCount))) {
       const nextCount = Math.max(0, Number(data.salesCount));
-      if (nextCount >= state.salesTarget && state.salesCount < state.salesTarget) {
+      if (nextCount >= state.nextMilestone && state.salesCount < state.nextMilestone) {
         state.unlockedUntil = Date.now() + state.duration * 1000;
+        state.nextMilestone = (Math.floor(nextCount / state.salesTarget) + 1) * state.salesTarget;
       }
       state.salesCount = nextCount;
     }
