@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10251c">
+  <title>Raky Live Overlay</title>
+  <link rel="stylesheet" href="assets/css/overlay.css?v=1">
+</head>
+<body>
+  <main class="live-overlay" aria-label="Painel da live">
+    <header class="top-stack">
+      <section class="brand-strip">
+        <div class="brand-mark">R</div>
+        <div class="brand-copy">
+          <strong id="store-name">RAKY PETS</strong>
+          <span id="live-nick">@LojinhaDaRaky</span>
+        </div>
+        <span class="live-pill"><i></i> AO VIVO</span>
+      </section>
+      <div class="price-note"><span class="spark">✦</span> Valores dos pets atualizados automaticamente</div>
+    </header>
+
+    <!-- Área central intencionalmente vazia: não cobre o gameplay nem as trocas. -->
+    <div class="gameplay-clear-space" aria-hidden="true"></div>
+
+    <footer class="bottom-stack">
+      <section class="goal-card" id="goal-card">
+        <div class="goal-heading">
+          <div>
+            <span class="eyebrow">META DA LIVE</span>
+            <h1 id="goal-title">Vamos liberar o joguinho!</h1>
+          </div>
+          <div class="goal-count"><strong id="sales-count">0</strong><span id="sales-target">/ 10 pets</span></div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="goal-foot"><span id="goal-message">Faltam 10 vendas para desbloquear.</span><span class="goal-icon">🐾</span></div>
+      </section>
+
+      <section class="game-card" id="game-card">
+        <div class="game-icon">🎮</div>
+        <div class="game-copy">
+          <span class="eyebrow" id="game-status">PRÓXIMA ATRAÇÃO</span>
+          <strong id="game-title">Joguinho da galera</strong>
+          <span id="game-subtitle">Bateu a meta? A brincadeira começa!</span>
+        </div>
+        <div class="timer" id="game-timer">--:--</div>
+      </section>
+
+      <section class="gift-card">
+        <div class="gift-icon">🎁</div>
+        <div class="gift-copy">
+          <span class="eyebrow">MIMOS DA RAKY</span>
+          <strong id="gift-title">Pets para presentear</strong>
+          <span id="gift-description">Brindes especiais nas rodadas do jogo</span>
+        </div>
+        <span class="gift-sparkle">✦</span>
+      </section>
+      <div class="footer-note">Acompanhe a meta e participe pelo chat 💚</div>
+    </footer>
+  </main>
+  <script src="assets/js/config.js?v=1"></script>
+  <script src="assets/js/overlay.js?v=1"></script>
+</body>
+</html>
