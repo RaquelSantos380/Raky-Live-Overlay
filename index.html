@@ -38,13 +38,19 @@
       </section>
 
       <section class="game-card" id="game-card">
-        <div class="game-icon">🎮</div>
+        <div class="game-icon" id="game-icon">🎮</div>
         <div class="game-copy">
           <span class="eyebrow" id="game-status">PRÓXIMA ATRAÇÃO</span>
-          <strong id="game-title">Joguinho da galera</strong>
-          <span id="game-subtitle">Bateu a meta? A brincadeira começa!</span>
+          <strong id="game-title">Adivinhe o pet misterioso!</strong>
+          <span id="game-subtitle">A cada 10 pets vendidos, 5 min de diversão.</span>
         </div>
         <div class="timer" id="game-timer">--:--</div>
+      </section>
+      <section class="quiz-card" id="quiz-card" hidden>
+        <div class="quiz-top"><span class="eyebrow" id="quiz-round">RODADA 1 DE 5</span><span class="chat-tag">💬 RESPONDA NO CHAT</span></div>
+        <strong class="quiz-question" id="quiz-question">Qual pet sou eu?</strong>
+        <span class="quiz-hint" id="quiz-hint">Dica: ...</span>
+        <div class="quiz-answer" id="quiz-answer" hidden>Resposta: <strong id="quiz-answer-text"></strong></div>
       </section>
 
       <section class="gift-card">
