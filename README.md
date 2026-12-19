@@ -2,21 +2,19 @@
 
 Overlay vertical 9:16 para TikTok LIVE Studio, com fundo transparente e área central livre para o gameplay de Adopt Me.
 
-## Recursos iniciais
-- Identificação da live e aviso de preços automáticos.
-- Meta de vendas com progresso visual.
-- Liberação demonstrativa do jogo por tempo limitado.
-- Área para divulgar brindes.
-- Layout transparente para usar como fonte de navegador.
+## Recursos implementados
+- Identidade Raky Pets, meta visual e progresso de vendas.
+- A cada 10 vendas contadas na sessão, libera automaticamente um jogo de 5 minutos.
+- Jogo "Adivinhe o pet misterioso": cinco rodadas de dicas; a resposta aparece após 45 segundos.
+- Público participa respondendo no chat. A anfitriã escolhe o ganhador e entrega um mimo.
+- Área central livre para não cobrir o Adopt Me.
+- Demonstração visual com `?demo=1`.
 
-## Estado atual
-Esta é a primeira estrutura visual. Os dados ainda são demonstrativos e configuráveis em `assets/js/config.js`. A integração com pedidos reais, estoque e premiação será feita depois, com validações no backend.
+## Teste
+Abra a página publicada acrescentando `?demo=1` ao endereço para simular a meta e ver o jogo. Recarregue para reiniciar a demonstração.
 
-## Executar localmente
-Abra `index.html` em um navegador. Para testar os controles, use os parâmetros de demonstração descritos no código.
-
-## Publicação
-Pode ser publicado pelo GitHub Pages usando a branch `main` e a pasta raiz.
+## Integração de vendas
+O contador inicia em zero e ainda precisa ser ligado a uma sessão real de live. O total histórico de pedidos entregues não é usado para desbloquear o jogo.
 
 ## Segurança
-Não coloque chaves secretas, service-role keys ou credenciais administrativas no código do navegador.
+Nunca coloque chaves secretas ou service-role keys no código do navegador.
