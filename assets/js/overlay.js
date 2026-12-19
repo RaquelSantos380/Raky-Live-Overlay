@@ -1,76 +1,42 @@
 (() => {
-  const config = window.RAKY_OVERLAY_CONFIG || {};
-  const $ = (id) => document.getElementById(id);
-  const state = {
-    salesCount: Math.max(0, Number(config.salesCount) || 0),
-    salesTarget: Math.max(1, Number(config.salesTarget) || 10),
-    nextMilestone: Math.max(1, Number(config.salesTarget) || 10),
-    unlockedUntil: 0,
-    duration: Math.max(30, Number(config.gameDurationSeconds) || 300)
-  };
-
-  $("store-name").textContent = config.storeName || "RAKY PETS";
-  $("live-nick").textContent = config.liveNick || "@LojinhaDaRaky";
-  $("sales-target").textContent = "/ " + state.salesTarget + " pets";
-  $("gift-title").textContent = config.giftTitle || "Pets para presentear";
-  $("gift-description").textContent = config.giftDescription || "Brindes especiais nas rodadas do jogo";
-
-  function formatTime(seconds) {
-    const m = Math.floor(seconds / 60).toString().padStart(2, "0");
-    const s = Math.floor(seconds % 60).toString().padStart(2, "0");
-    return m + ":" + s;
+ const config=window.RAKY_OVERLAY_CONFIG||{},$=id=>document.getElementById(id);
+ const target=Math.max(1,Number(config.salesTarget)||10),duration=Math.max(30,Number(config.gameDurationSeconds)||300);
+ const questions=[
+  {hint:"Sou famoso pelo meu chifre mágico e posso ser de várias cores.",answer:"Unicórnio"},
+  {hint:"Tenho uma juba e sou conhecido como o rei dos animais.",answer:"Leão"},
+  {hint:"Sou uma tartaruga e posso ser um pet lendário.",answer:"Tartaruga"},
+  {hint:"Sou um dragão clássico, com asas e aparência de réptil.",answer:"Dragão"},
+  {hint:"Sou pequenininho, tenho orelhas grandes e adoro cenouras.",answer:"Coelho"}
+ ];
+ const state={salesCount:0,salesTarget:target,nextMilestone:target,unlockedUntil:0,duration,gameStartedAt:0};
+ $("store-name").textContent=config.storeName||"RAKY PETS";$("live-nick").textContent=config.liveNick||"@LojinhaDaRaky";
+ $("sales-target").textContent="/ "+target+" pets";$("gift-title").textContent=config.giftTitle||"Pets para presentear";
+ $("gift-description").textContent=config.giftDescription||"Brindes especiais nas rodadas do jogo";
+ const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
+ function startGame(){const now=Date.now();state.unlockedUntil=now+state.duration*1000;state.gameStartedAt=now;$("quiz-card").hidden=false;$("game-icon").textContent="🎉";}
+ function render(){
+  const count=state.salesCount,progress=count%state.salesTarget,now=Date.now(),active=now<state.unlockedUntil;
+  $("sales-count").textContent=progress;$("progress-fill").style.width=(progress/state.salesTarget*100)+"%";
+  document.body.classList.toggle("is-unlocked",active);$("quiz-card").hidden=!active;
+  $("goal-title").textContent=active?"Meta alcançada! 🎉":"Vamos liberar o joguinho!";
+  $("goal-message").textContent=active?"A galera liberou a brincadeira!":"Faltam "+Math.max(0,state.nextMilestone-count)+" vendas para desbloquear.";
+  if(!active){$("game-status").textContent="PRÓXIMA ATRAÇÃO";$("game-title").textContent="Adivinhe o pet misterioso!";$("game-subtitle").textContent="A cada 10 pets vendidos, 5 min de diversão.";$("game-timer").textContent="--:--";$("game-icon").textContent="🎮";return;}
+  const elapsed=Math.floor((now-state.gameStartedAt)/1000),round=Math.min(4,Math.floor(elapsed/60)),within=elapsed%60,q=questions[round];
+  $("game-status").textContent="JOGUINHO LIBERADO";$("game-title").textContent="Adivinhe o pet misterioso!";
+  $("game-subtitle").textContent="Quem acertar no chat pode ganhar um mimo!";$("game-timer").textContent=fmt(Math.ceil((state.unlockedUntil-now)/1000));
+  $("quiz-round").textContent="RODADA "+(round+1)+" DE 5";$("quiz-question").textContent="Qual pet sou eu?";
+  $("quiz-hint").textContent="Dica: "+q.hint;$("quiz-answer").hidden=within<45;$("quiz-answer-text").textContent=q.answer;
+ }
+ function updateStats(data){
+  if(!data||typeof data!=="object")return;
+  if(Number.isFinite(Number(data.salesCount))){const n=Math.max(0,Math.floor(Number(data.salesCount)));
+   if(n>=state.nextMilestone&&state.salesCount<state.nextMilestone){startGame();state.nextMilestone=(Math.floor(n/state.salesTarget)+1)*state.salesTarget;}
+   state.salesCount=n;
   }
-
-  function render() {
-    const count = Math.max(0, state.salesCount);
-    const cycleProgress = count % state.salesTarget;
-    const progress = Math.min(100, (cycleProgress / state.salesTarget) * 100);
-    $("sales-count").textContent = cycleProgress;
-    $("progress-fill").style.width = progress + "%";
-
-    const unlocked = Date.now() < state.unlockedUntil;
-    document.body.classList.toggle("is-unlocked", unlocked);
-    if (unlocked) {
-      $("goal-title").textContent = "Meta alcançada! 🎉";
-      $("goal-message").textContent = "A galera liberou a brincadeira!";
-      $("game-status").textContent = "JOGUINHO LIBERADO";
-      $("game-title").textContent = "É hora de jogar!";
-      $("game-subtitle").textContent = "Participe pelo chat da live";
-      $("game-timer").textContent = formatTime(Math.ceil((state.unlockedUntil - Date.now()) / 1000));
-    } else {
-      $("goal-title").textContent = "Vamos liberar o joguinho!";
-      $("goal-message").textContent = "Faltam " + Math.max(0, state.nextMilestone - count) + " vendas para desbloquear.";
-      $("game-status").textContent = "PRÓXIMA ATRAÇÃO";
-      $("game-title").textContent = "Joguinho da galera";
-      $("game-subtitle").textContent = "Bateu a meta? A brincadeira começa!";
-      $("game-timer").textContent = "--:--";
-    }
-  }
-
-  function updateStats(data) {
-    if (!data || typeof data !== "object") return;
-    if (Number.isFinite(Number(data.salesCount))) {
-      const nextCount = Math.max(0, Number(data.salesCount));
-      if (nextCount >= state.nextMilestone && state.salesCount < state.nextMilestone) {
-        state.unlockedUntil = Date.now() + state.duration * 1000;
-        state.nextMilestone = (Math.floor(nextCount / state.salesTarget) + 1) * state.salesTarget;
-      }
-      state.salesCount = nextCount;
-    }
-    if (Number.isFinite(Number(data.salesTarget)) && Number(data.salesTarget) > 0) {
-      state.salesTarget = Math.floor(Number(data.salesTarget));
-      $("sales-target").textContent = "/ " + state.salesTarget + " pets";
-    }
-    render();
-  }
-
-  // Interface preparada para receber atualizações do sistema da loja em uma etapa futura.
-  window.RakyOverlay = { updateStats };
-
-  // Modo de demonstração visual: acrescente ?demo=1 ao endereço da página.
-  const params = new URLSearchParams(window.location.search);
-  if (params.get("demo") === "1") updateStats({ salesCount: state.salesTarget });
-
+  if(Number.isFinite(Number(data.salesTarget))&&Number(data.salesTarget)>0){state.salesTarget=Math.floor(Number(data.salesTarget));$("sales-target").textContent="/ "+state.salesTarget+" pets";}
   render();
-  window.setInterval(render, 500);
+ }
+ window.RakyOverlay={updateStats,startDemo:()=>updateStats({salesCount:state.nextMilestone})};
+ if(new URLSearchParams(location.search).get("demo")==="1")window.RakyOverlay.startDemo();
+ render();setInterval(render,500);
 })();
